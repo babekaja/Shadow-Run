@@ -16,20 +16,27 @@ import org.example.buiderjamkotlinteam.game.RunnerGame
 
 @OptIn(ExperimentalForeignApi::class, ExperimentalComposeUiApi::class)
 @Composable
-actual fun GameViewport(game: RunnerGame, modifier: Modifier, menuArtwork: String?, onError: (String) -> Unit) {
+internal actual fun GameViewport(
+    game: RunnerGame,
+    modifier: Modifier,
+    menuArtwork: String?,
+    onStateChanged: (ViewportState) -> Unit,
+) {
     val services = LocalIosGameServices.current
     val failure = remember(game, services) { mutableStateOf(false) }
-    val reportError by rememberUpdatedState(onError)
+    val reportState by rememberUpdatedState(onStateChanged)
 
     if (services == null || !services.supportsFilament() || failure.value) {
-        FallbackScene(game, modifier, menuArtwork)
+        LaunchedEffect(Unit) { reportState(ViewportState.UNAVAILABLE) }
+        MenuArtwork(menuArtwork, modifier)
     } else {
         UIKitView(
             factory = {
-                services.createViewport(game) { message ->
-                    failure.value = true
-                    reportError(message)
-                }
+                services.createViewport(
+                    game,
+                    onReady = { reportState(ViewportState.READY) },
+                    onError = { failure.value = true },
+                )
             },
             modifier = modifier,
             properties = UIKitInteropProperties(interactionMode = null),

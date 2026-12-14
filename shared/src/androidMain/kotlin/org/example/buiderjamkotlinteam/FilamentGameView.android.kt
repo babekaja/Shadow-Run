@@ -2,6 +2,7 @@ package org.example.buiderjamkotlinteam
 
 import android.content.Context
 import android.opengl.Matrix
+import android.util.Log
 import android.view.Choreographer
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -22,18 +23,27 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 @Composable
-actual fun GameViewport(game: RunnerGame, modifier: Modifier, menuArtwork: String?, onError: (String)->Unit) {
+internal actual fun GameViewport(
+    game: RunnerGame,
+    modifier: Modifier,
+    menuArtwork: String?,
+    onStateChanged: (ViewportState) -> Unit,
+) {
     var failed by remember(game) { mutableStateOf(false) }
-    val reportError by rememberUpdatedState(onError)
+    val reportState by rememberUpdatedState(onStateChanged)
     if (failed) {
-        FallbackScene(game, modifier, menuArtwork)
+        MenuArtwork(menuArtwork, modifier)
     } else {
         AndroidView(
             factory = { context ->
-                FilamentGameView(context, game) { message ->
-                    failed = true
-                    reportError(message)
-                }
+                FilamentGameView(
+                    context, game,
+                    onReady = { reportState(ViewportState.READY) },
+                    onError = {
+                        failed = true
+                        reportState(ViewportState.UNAVAILABLE)
+                    },
+                )
             },
             modifier = modifier,
         )
@@ -52,11 +62,17 @@ actual fun rememberBestStore(): BestStore {
     }
 }
 
-private class FilamentGameView(context:Context,private val game:RunnerGame,private val onError:(String)->Unit):
+private class FilamentGameView(
+    context: Context,
+    private val game: RunnerGame,
+    private val onReady: () -> Unit,
+    private val onError: () -> Unit,
+) :
     SurfaceView(context), SurfaceHolder.Callback, Choreographer.FrameCallback {
     private var world: NativeWorld? = null
     private var scheduled=false
     private var failed=false
+    private var drewFrame = false
     init { holder.addCallback(this); keepScreenOn=true }
     override fun surfaceCreated(h:SurfaceHolder) {
         if(failed)return
@@ -75,10 +91,29 @@ private class FilamentGameView(context:Context,private val game:RunnerGame,priva
         if(visibility!=AndroidViewBase.VISIBLE){unschedule();game.pause()}else if(holder.surface.isValid)schedule()
     }
     override fun onDetachedFromWindow(){unschedule();world?.close();world=null;super.onDetachedFromWindow()}
-    private fun fail(e:Throwable){if(failed)return;failed=true;unschedule();game.pause();onError(e.message?:"Impossible d’initialiser Filament.")}
+    private fun fail(error: Throwable) {
+        if (failed) return
+        failed = true
+        unschedule()
+        game.pause()
+        Log.e("ShadowRun3D", "Filament indisponible", error)
+        onError()
+    }
     private fun schedule(){if(!scheduled&&!failed&&world!=null&&windowVisibility==AndroidViewBase.VISIBLE){scheduled=true;Choreographer.getInstance().postFrameCallback(this)}}
     private fun unschedule(){if(scheduled){Choreographer.getInstance().removeFrameCallback(this);scheduled=false}}
-    override fun doFrame(frameTimeNanos:Long){scheduled=false;try{world?.render(frameTimeNanos);schedule()}catch(e:Throwable){fail(e)}}
+    override fun doFrame(frameTimeNanos: Long) {
+        scheduled = false
+        try {
+            val rendered = world?.render(frameTimeNanos) == true
+            if (rendered && !drewFrame) {
+                drewFrame = true
+                onReady()
+            }
+            schedule()
+        } catch (error: Throwable) {
+            fail(error)
+        }
+    }
 }
 
 private class NativeWorld(private val context:Context,private val game:RunnerGame): RunnerSceneTarget {
@@ -310,14 +345,17 @@ private class NativeWorld(private val context:Context,private val game:RunnerGam
     fun attach(holder:SurfaceHolder){detach();swap=engine.createSwapChain(holder.surface);resize(holder.surfaceFrame.width(),holder.surfaceFrame.height())}
     fun resize(width:Int,height:Int){if(width<=0||height<=0)return;aspect=width.toFloat()/height;view.viewport=Viewport(0,0,width,height)}
     fun detach(){swap?.let{engine.destroySwapChain(it);engine.flushAndWait()};swap=null}
-    fun render(nanos:Long){
-        val chain=swap?:return
+    fun render(nanos: Long): Boolean {
+        val chain = swap ?: return false
         characters()
         configureQuality(game.highQuality)
         pools.values.forEach{it.used=0}
         layout.render(this, aspect)
         pools.values.forEach { it.sync() }
-        if(renderer.beginFrame(chain,nanos)){renderer.render(view);renderer.endFrame()}
+        if (!renderer.beginFrame(chain, nanos)) return false
+        renderer.render(view)
+        renderer.endFrame()
+        return true
     }
     fun close(){
         if(closed)return;closed=true

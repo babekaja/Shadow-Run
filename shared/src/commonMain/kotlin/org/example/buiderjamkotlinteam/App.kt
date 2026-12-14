@@ -61,6 +61,7 @@ fun App() {
         var hero by remember { mutableStateOf(game.hero) }
         var preview by remember { mutableStateOf<MenuPreview?>(null) }
         var saved by remember { mutableStateOf(game.best) }
+        var viewportState by remember { mutableStateOf(ViewportState.LOADING) }
         fun showPage(next: String) {
             preview = if (next == "characters") MenuPreview(game.hero, game.enemy) else null
             game.menuPreview = preview
@@ -83,7 +84,13 @@ fun App() {
             game.menuCue = MenuCue.CONFIRM
         }
         fun refresh(){hud=game.hud()}
-        fun start(auto:Boolean=false){settled=false;page="home";game.start(auto);refresh()}
+        fun start(auto: Boolean = false) {
+            if (viewportState != ViewportState.READY) return
+            settled = false
+            page = "home"
+            game.start(auto)
+            refresh()
+        }
         LaunchedEffect(game){
             var last=withFrameNanos{it}
             var uiElapsed=0f
@@ -113,7 +120,14 @@ fun App() {
                 val scene = if (selection == null) "home" else "preview"
                 "${scene}_${actor.lowercase().replace('-', '_')}"
             } else null
-            GameViewport(game, viewport, menuArtwork) { refresh() }
+            GameViewport(game, viewport, menuArtwork) { state ->
+                viewportState = state
+                if (state == ViewportState.UNAVAILABLE && game.state != RunState.MENU) {
+                    game.menu()
+                    showPage("home")
+                    refresh()
+                }
+            }
             if(hud.state==RunState.RUNNING){
                 Box(Modifier.fillMaxSize().pointerInput(game){
                     var drag=Offset.Zero
@@ -180,7 +194,7 @@ fun App() {
                 if(game.jumpTime<=0f&&game.slideTime>0f)GameArt("vfx/smoke_01",Modifier.align(Alignment.BottomCenter).offset(y=(-95).dp).size(60.dp))
             }
             if (onHome) {
-                MainMenu(hero, wallet, gems, wide, panelWidth, stageHeight, ::showPage, ::start)
+                MainMenu(hero, wallet, gems, wide, panelWidth, stageHeight, viewportState, ::showPage, ::start)
             } else if (selection != null) {
                 CharacterMenu(selection, wide, panelWidth, stageHeight, ::select, { showPage("home") }) {
                     confirm(selection)
@@ -270,7 +284,11 @@ fun App() {
                                               }
                                           }
                                           Text("Les panneaux avertissent des obstacles. L’aimant attire les pièces, le bouclier absorbe un choc et le turbo accélère. Les trous exigent un saut.")
-                                          AdventureButton("Essayer en démonstration", primary = true, onClick = { start(true) })
+                                          AdventureButton(
+                                              "Essayer en démonstration", primary = true,
+                                              enabled = viewportState == ViewportState.READY,
+                                              onClick = { start(true) },
+                                          )
                                       }
                                     }
                                 }

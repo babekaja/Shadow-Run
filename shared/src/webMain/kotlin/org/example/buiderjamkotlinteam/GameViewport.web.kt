@@ -30,12 +30,17 @@ import org.khronos.webgl.WebGLRenderingContext
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-actual fun GameViewport(game: RunnerGame, modifier: Modifier, menuArtwork: String?, onError: (String) -> Unit) {
+internal actual fun GameViewport(
+    game: RunnerGame,
+    modifier: Modifier,
+    menuArtwork: String?,
+    onStateChanged: (ViewportState) -> Unit,
+) {
     var size by remember { mutableStateOf(IntSize.Zero) }
     var drewFrame by remember(game) { mutableStateOf(false) }
     val texture = if (size.width > 0 && size.height > 0) rememberWebGLRenderTarget(size) else null
     val currentTexture by rememberUpdatedState(texture)
-    val currentError by rememberUpdatedState(onError)
+    val reportState by rememberUpdatedState(onStateChanged)
 
     LaunchedEffect(game) {
         val renderer = WebFilamentTarget(game)
@@ -46,7 +51,7 @@ actual fun GameViewport(game: RunnerGame, modifier: Modifier, menuArtwork: Strin
                 val failure = runnerWebFailure(renderer.handle)
                 if (failure != null) {
                     drewFrame = false
-                    currentError(failure)
+                    reportState(ViewportState.UNAVAILABLE)
                     break
                 }
                 val target = currentTexture ?: continue
@@ -56,7 +61,10 @@ actual fun GameViewport(game: RunnerGame, modifier: Modifier, menuArtwork: Strin
                     target.render {
                         runnerWebPresent(renderer.handle, target.webGLContext)
                     }
-                    drewFrame = true
+                    if (!drewFrame) {
+                        drewFrame = true
+                        reportState(ViewportState.READY)
+                    }
                 }
             }
         } finally {
@@ -66,7 +74,7 @@ actual fun GameViewport(game: RunnerGame, modifier: Modifier, menuArtwork: Strin
 
     val measured = modifier.onSizeChanged { size = it }
     if (texture == null || !drewFrame) {
-        FallbackScene(game, measured, menuArtwork)
+        MenuArtwork(menuArtwork, measured)
     } else {
         Image(painter = texture.painter, contentDescription = null, modifier = measured)
     }

@@ -157,6 +157,7 @@ void configureShadows(Engine& engine, const utils::Entity* entities, size_t coun
 @implementation RunnerFilamentView {
     SharedRunnerGame *_game;
     SharedRunnerScene *_layout;
+    void (^_onReady)(void);
     void (^_onError)(NSString *);
     CADisplayLink *_displayLink;
     BOOL _failed;
@@ -184,11 +185,12 @@ void configureShadows(Engine& engine, const utils::Entity* entities, size_t coun
 
 + (Class)layerClass { return CAMetalLayer.class; }
 
-- (instancetype)initWithGame:(SharedRunnerGame *)game onError:(void (^)(NSString *))onError {
+- (instancetype)initWithGame:(SharedRunnerGame *)game onReady:(void (^)(void))onReady onError:(void (^)(NSString *))onError {
     self = [super initWithFrame:CGRectZero];
     if (self) {
         _game = game;
         _layout = [[SharedRunnerScene alloc] initWithGame:game];
+        _onReady = [onReady copy];
         _onError = [onError copy];
         self.userInteractionEnabled = NO;
         self.opaque = YES;
@@ -402,6 +404,11 @@ void configureShadows(Engine& engine, const utils::Entity* entities, size_t coun
     if (_renderer->beginFrame(_swap, uint64_t(link.timestamp * 1e9))) {
         _renderer->render(_renderView);
         _renderer->endFrame();
+        if (!_failed && _onReady) {
+            void (^ready)(void) = _onReady;
+            _onReady = nil;
+            ready();
+        }
     }
 }
 
@@ -533,7 +540,7 @@ void configureShadows(Engine& engine, const utils::Entity* entities, size_t coun
 #else
 
 @implementation RunnerFilamentView
-- (instancetype)initWithGame:(SharedRunnerGame *)game onError:(void (^)(NSString *))onError {
+- (instancetype)initWithGame:(SharedRunnerGame *)game onReady:(void (^)(void))onReady onError:(void (^)(NSString *))onError {
     return [super initWithFrame:CGRectZero];
 }
 @end

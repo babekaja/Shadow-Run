@@ -16,7 +16,7 @@ fun MainViewController(services: IosGameServices) = ComposeUIViewController {
 
 interface IosGameServices {
     fun supportsFilament(): Boolean
-    fun createViewport(game: RunnerGame, onError: (String) -> Unit): UIView
+    fun createViewport(game: RunnerGame, onReady: () -> Unit, onError: (String) -> Unit): UIView
     fun createAudio(game: RunnerGame): IosGameAudio
 }
 

@@ -11,8 +11,8 @@ final class RunnerGameServices: NSObject, IosGameServices {
         #endif
     }
 
-    func createViewport(game: RunnerGame, onError: @escaping (String) -> Void) -> UIView {
-        RunnerFilamentView(game: game, onError: onError)
+    func createViewport(game: RunnerGame, onReady: @escaping () -> Void, onError: @escaping (String) -> Void) -> UIView {
+        RunnerFilamentView(game: game, onReady: onReady, onError: onError)
     }
 
     func createAudio(game: RunnerGame) -> IosGameAudio {

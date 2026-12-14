@@ -45,6 +45,7 @@ internal fun MainMenu(
     wide: Boolean,
     panelWidth: Dp,
     stageHeight: Dp,
+    viewportState: ViewportState,
     navigate: (String) -> Unit,
     start: (Boolean) -> Unit,
 ) {
@@ -68,12 +69,22 @@ internal fun MainMenu(
             Text("$wallet pièces   •   $gems diamants", color = Ivory, fontSize = 13.sp)
         }
     }) {
+        val canStart = viewportState == ViewportState.READY
         AdventureButton(
             "Jouer",
             onClick = { start(false) },
             modifier = Modifier.fillMaxWidth(),
             primary = true,
+            enabled = canStart,
         )
+        if (!canStart) {
+            Text(
+                if (viewportState == ViewportState.LOADING) "Chargement de la scène 3D…" else "La scène 3D est indisponible.",
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                color = Mist,
+                fontSize = 13.sp,
+            )
+        }
         AdventureButton(
             "Personnages · ${hero.title}",
             onClick = { navigate("characters") },
@@ -90,7 +101,7 @@ internal fun MainMenu(
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AdventureButton("Tutoriel", { navigate("tutorial") }, Modifier.weight(1f), icon = Res.drawable.menu_tutorial)
-            AdventureButton("Démonstration", { start(true) }, Modifier.weight(1f), icon = Res.drawable.menu_demo)
+            AdventureButton("Démonstration", { start(true) }, Modifier.weight(1f), enabled = canStart, icon = Res.drawable.menu_demo)
         }
         Image(
             painter = painterResource(Res.drawable.gdg_on_campus_bukavu),
