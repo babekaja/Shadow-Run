@@ -1,0 +1,31 @@
+Shadow Run – menu et sélection des personnages
+
+Quaternius – Stylized Nature MegaKit (pins, fougères et fleurs), Medieval Village
+MegaKit (arche, murs à fenêtre, toits, dallage et chariot), Fantasy Props MegaKit
+(lanternes et tonneaux de pommes) et Ultimate Modular Women (10 modèles et animations natives). Les modèles glTF
+ont été convertis en GLB. Licences CC0 1.0 incluses dans licenses/.
+https://quaternius.com/packs/stylizednaturemegakit.html
+https://quaternius.com/packs/medievalvillagemegakit.html
+https://quaternius.com/packs/fantasypropsmegakit.html
+https://quaternius.com/packs/ultimatemodularwomen.html
+Le fichier de licence CC0 livré dans le pack Women porte l’intitulé « Males ».
+
+KayKit – Dungeon Remastered (arche, murs, colonnes, dalles et torches), CC0.
+https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0
+
+Kenney – Game Icons, Interface Sounds (switch_004 et select_005) et Particle Pack
+(flame_05, light_01, star_05, smoke_07 et magic_03), CC0.
+Kenney – UI Pack Adventure 1.1 (boutons, panneau et bandeau du menu), CC0.
+Voir licenses/Kenney-UI-Adventure-License.txt.
+https://kenney.nl/assets/game-icons
+https://kenney.nl/assets/interface-sounds
+https://kenney.nl/assets/particle-pack
+
+Poly Haven – Forest Slope, CC0. Image de secours recadrée à partir du HDR.
+https://polyhaven.com/a/forest_slope
+
+Podium de personnage et anneau de sélection – géométrie originale du pack
+Shadow Run, CC0 1.0. Voir licenses/Character-Podium-and-Ring-License.txt.
+
+Logo Google Developer Groups On Campus – Université Catholique de Bukavu.
+Visuel fourni pour l’écran d’accueil, réagencé en format horizontal.

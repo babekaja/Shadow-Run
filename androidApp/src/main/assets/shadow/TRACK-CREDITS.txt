@@ -1,0 +1,17 @@
+Endless Runner Kit by vinish.dev
+Source: https://vinish.dev/free-3d-models/endless-runner-kit
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Credit vinish.dev when using or sharing these models and adaptations.
+
+coin — one coin mesh extracted from "Runner Coin Line" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+runner-crate-wall — "Runner Crate Wall" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+runner-high-bar — "Runner High Bar" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+runner-low-barrier — "Runner Low Barrier" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+runner-rolling-log — "Runner Rolling Log" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+runner-start-arch — "Runner Start Arch" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+runner-track-bridge — "Runner Track Bridge" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+runner-track-gap — "Runner Track Gap" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+runner-track-ramp — "Runner Track Ramp" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+runner-track-straight — "Runner Track Straight" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+runner-track-tunnel — "Runner Track Tunnel" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0

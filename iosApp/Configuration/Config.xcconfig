@@ -1,0 +1,12 @@
+TEAM_ID=
+
+PRODUCT_NAME=Builder jamkotlinteam
+PRODUCT_BUNDLE_IDENTIFIER=org.example.buiderjamkotlinteam.Builderjamkotlinteam$(TEAM_ID)
+
+CURRENT_PROJECT_VERSION=1
+MARKETING_VERSION=1.0
+
+FILAMENT_IOS_SDK = $(PROJECT_DIR)/../.gradle/filament/1.56.0/ios
+HEADER_SEARCH_PATHS[sdk=iphoneos*] = $(inherited) "$(FILAMENT_IOS_SDK)/include"
+LIBRARY_SEARCH_PATHS[sdk=iphoneos*] = $(inherited) "$(FILAMENT_IOS_SDK)/lib/universal"
+OTHER_LDFLAGS[sdk=iphoneos*] = $(inherited) -lfilament -lbackend -lgltfio_core -luberarchive -luberzlib -lfilabridge -lfilaflat -lshaders -lutils -lgeometry -lmeshoptimizer -lstb -lbasis_transcoder -lktxreader -limage -lmikktspace -ldracodec -lsmol-v -lzstd -libl -lc++ -framework Metal -framework OpenGLES -framework QuartzCore -framework CoreVideo -framework CoreGraphics -framework IOSurface
