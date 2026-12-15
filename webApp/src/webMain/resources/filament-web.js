@@ -485,6 +485,7 @@
             if (!world) return;
             scenes.delete(id);
             world.abort.abort();
+            // Wait for asset loads to settle before destroying the engine they use.
             Promise.allSettled([...world.pending]).then(() => dispose(world));
         },
     });

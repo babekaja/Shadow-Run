@@ -1,0 +1,2 @@
+# Former asset-preparation scripts are excluded from GitHub's language totals.
+tools/**/*.py -linguist-detectable
