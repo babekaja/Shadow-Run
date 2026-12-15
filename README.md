@@ -2,7 +2,7 @@
 
 Build Jam 2026 · Track mobile
 
-Shadow Run est un jeu de course sans fin en 3D pour Android, iOS et le Web. Changez de voie, sautez et glissez pour éviter les obstacles. Collectez des pièces pour améliorer votre aimant et votre bouclier.
+Shadow Run est un jeu de course sans fin en 3D développé avec Kotlin Multiplatform pour Android, iOS et le Web. Changez de voie, sautez et glissez pour éviter les obstacles. Collectez des pièces pour améliorer votre aimant et votre bouclier.
 
 ## Jouer
 
